@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Conductivity, coverage and interval width · homogenization</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" crossorigin="anonymous">
+  <style>.katex { white-space: nowrap; } .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }</style>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="./index.html">homogenization</a>
+    <nav>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-guide">Guide</span><span class="drop" id="menu-guide">
+        <a href="./idea.html">Averaging by hand</a>
+        <a href="./solvability.html">Solvability</a>
+        <a href="./layers.html">Initial layers</a>
+        <a href="./regime-switching.html">The regime-switching expansion</a>
+        <a href="./survival.html">Terms adding up</a>
+        <a href="./convergence.html">Convergence orders</a>
+        <a href="./engine.html">The fast-switching engine</a>
+        <a href="./any-equation.html">Any pricing equation</a>
+        <a href="./quantlib.html">QuantLib models</a>
+      </span></span>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-finance">Finance</span><span class="drop" id="menu-finance">
+        <a href="https://regimelib.org/models/index.html">Pricing models, at regimelib.org</a>
+        <a href="./three-regimes.html">Three regimes</a>
+        <a href="./erlang.html">Regimes with regular durations</a>
+        <a href="./credit.html">Two-name credit</a>
+        <a href="./counts.html">Poisson counts</a>
+        <a href="./cumulants.html">Cumulants of integrated variance</a>
+        <a href="./fast-factor.html">A fast mean-reverting factor</a>
+        <a href="./yield-curve.html">Three numbers in a yield curve</a>
+        <a href="./cycle-smile.html">Cycle direction in the smile</a>
+        <a href="./likelihood.html">Likelihood of a switching rate</a>
+        <a href="./portfolio.html">Portfolio choice</a>
+        <a href="./correlation.html">Switching correlation</a>
+      </span></span>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-science">Science</span><span class="drop" id="menu-science">
+        <a href="./clumpy-media.html">Light through clumpy media</a>
+        <a href="./pulsars.html">Pulsar spin-down switching</a>
+        <a href="./epidemics.html">Epidemic growth</a>
+        <a href="./conformal.html">Pooled residuals in conformal prediction</a>
+      </span></span>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-literature">Literature</span><span class="drop" id="menu-literature">
+        <a href="./survey.html">Survey</a>
+        <a href="./papers.html">Papers</a>
+        <a href="./bibliography.html">Bibliography</a>
+        <a href="./map.html">Map</a>
+        <a href="./timeline.html">Timeline</a>
+      </span></span>
+      <a href="https://github.com/microprediction/homogenization">GitHub</a>
+    </nav>
+  </div>
+  <script>
+    (function () {
+      var hdr = document.querySelector('.site-header'), menus = [].slice.call(hdr.querySelectorAll('.menu'));
+      hdr.classList.add('js-menus');
+      function label(m) { return m.querySelector('.menu-label'); }
+      function links(m) { return [].slice.call(m.querySelectorAll('.drop a')); }
+      function isOpen(m) { return m.classList.contains('open'); }
+      function set(m, open, pin) {
+        m.classList.toggle('open', open); m.pinned = open && !!pin;
+        label(m).setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) menus.forEach(function (o) { if (o !== m && isOpen(o)) set(o, false); });
+      }
+      menus.forEach(function (m) {
+        var b = label(m);
+        b.addEventListener('click', function (e) { e.stopPropagation(); set(m, !(isOpen(m) && m.pinned), true); });
+        b.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown') return;
+          e.preventDefault();
+          if (e.key !== 'ArrowDown' && isOpen(m) && m.pinned) { set(m, false); return; }
+          set(m, true, true); links(m)[0].focus();
+        });
+        m.querySelector('.drop').addEventListener('keydown', function (e) {
+          var a = links(m), i = a.indexOf(document.activeElement), n = a.length;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); a[(i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n].focus(); }
+          else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); a[e.key === 'Home' ? 0 : n - 1].focus(); }
+        });
+        m.addEventListener('mouseenter', function () { if (!isOpen(m)) set(m, true, false); });
+        m.addEventListener('mouseleave', function () { if (isOpen(m) && !m.pinned) set(m, false); });
+        m.addEventListener('focusout', function (e) { if (isOpen(m) && !m.contains(e.relatedTarget)) set(m, false); });
+      });
+      document.addEventListener('click', function (e) { menus.forEach(function (m) { if (isOpen(m) && !m.contains(e.target)) set(m, false); }); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        menus.forEach(function (m) { if (!isOpen(m)) return; var inside = m.contains(document.activeElement); set(m, false); if (inside) label(m).focus(); });
+      });
+    })();
+  </script>
+</header>
+
+  <main>
+    <h1>Conductivity, coverage and interval width</h1>
+    <p class="subtitle">Calculations for <a href="./homogenization-vs-conformal.html">Homogenization versus conformal prediction</a></p>
+
+    <h2>Two limits</h2>
+    <p>Take the periodic network in <a href="./bibliography.html#GloriaNolen2016">Gloria and Nolen,
+    Theorem 1 and Proposition 3</a> in dimension three. Write $s$ for its side in lattice units, $A_s$ for
+    its energy per unit volume under a fixed unit macroscopic gradient, and $m=A_{\rm hom}$.
+    For i.i.d. nonconstant conductances in $[\lambda,1]$, $\lambda>0$, they show that</p>
+    $$\frac{s^{3/2}(A_s-m)}{\sigma}\Longrightarrow N(0,1),
+    \qquad s^3\operatorname{Var}(A_s)\to\sigma^2>0.$$
+    <p>Crucially the centring is at $m$. A central limit theorem around the finite-size mean alone would
+    leave a possible size-dependent bias.</p>
+    <p>First take $L$ large with $s=L$ or $10L$. In units of $\sigma L^{-3/2}$ the limiting residual
+    $Y$ has law $rZ$, where $Z$ is standard normal independent of the size and</p>
+    $$r=\begin{cases}1 &amp; \text{with probability } p=0.05,\\
+    a=10^{-3/2} &amp; \text{with probability } 1-p.\end{cases}$$
+    <p>We now work entirely in this Gaussian experiment. Taking the calibration sample size to infinity
+    replaces an order statistic by a population quantile. The last section keeps the sample size finite.</p>
+
+    <h2>Coverage at a common threshold</h2>
+    <p>Let $G(t)=2\Phi(t)-1$ for $t\ge0$. Write the half-widths as $u$ for the small specimen and $av$
+    for the large one, so $u,v$ are in the respective conditional standard deviations.
+    At coverage $b=0.95$ the equation and mean half-width are</p>
+    $$pG(u)+(1-p)G(v)=b,\qquad W=pu+(1-p)av.$$
+    <p>Thresholding $s^\beta |Y|$ imposes $v=10^{3/2-\beta}u$. Since $G$ is strictly increasing,
+    equal conditional coverage at this target requires $\beta=3/2$ within this family. The unscaled rule
+    has $u=av$ and gives $W=0.091436$, compared with $0.156879$ for the scaled rule.</p>
+
+    <h2>How short can the intervals be?</h2>
+    <p>Give the forecaster the conditional density $f_r$ as well. At any cost $\eta>0$ per unit length,
+    the set maximizing coverage minus $\eta$ times expected length includes precisely those points where
+    $f_r(y)>\eta$, up to ties. This follows by integrating $f_r(y)-\eta$ over the chosen set at each size.</p>
+    <p>Choose $\eta$ to attain $b$. A shorter rule attaining at least $b$ would increase that same
+    objective, a contradiction. This is the population density rule, also obtainable by calibrating
+    $-\log f_r(Y)$, or equivalently $\log r+Y^2/(2r^2)$.</p>
+    <p>With both intervals nonempty the endpoint densities agree, so for standard normal density $\phi$,</p>
+    $$\phi(u)=\frac{\phi(v)}{a},\qquad v^2-u^2=2\log(1/a)=3\log 10.$$
+    <p>Solving with the coverage equation gives $W=0.089245$. For the finite-sample optimization problem
+    with validity required under every exchangeable law, see
+    <a href="./bibliography.html#TibshiraniBarberRamdas2026">Tibshirani, Barber and Ramdas, section 6</a>.</p>
+    <p>At the peak density of the small group its interval has zero length. The large group alone can
+    meet the target at that threshold or higher whenever</p>
+    $$p\le 1-\frac{b}{G(\sqrt{3\log 10})}\approx 4.1776\%.$$
+    <p>Below this boundary the optimal threshold exceeds the small group&rsquo;s peak density.
+    At $p=4\%$ its prediction set is empty even with perfect knowledge of the law.</p>
+
+    <h2>With 999 calibration observations</h2>
+    <p>For each rule let $F$ be the continuous pooled score distribution function. Use the 950th smallest
+    calibration score. Exchangeability gives exact marginal coverage $950/1000$ here.</p>
+    <p>Given a test score $t$, the count of independent calibration scores below it is
+    $\operatorname{Binomial}(999,F(t))$. Average the chance of at most 949 such scores over the test
+    residual at each size to get</p>
+    $$C_r=\int_0^\infty 2\phi(z)\Pr\{\operatorname{Binomial}(999,F(S(r,rz)))\le 949\}\,dz.$$
+    <div class="table-wrap"><table class="impl">
+      <caption>Coverage averaged over the random calibration sample</caption>
+      <thead><tr><th scope="col">Score $S(r,Y)$</th><th scope="col">Small</th><th scope="col">Large</th><th scope="col">Overall</th></tr></thead>
+      <tbody>
+        <tr><td>$|Y|$</td><td>9.60%</td><td>99.49%</td><td>95%</td></tr>
+        <tr><td>$|Y|/r$</td><td>95%</td><td>95%</td><td>95%</td></tr>
+        <tr><td>$-\log f_r(Y)$</td><td>16.65%</td><td>99.12%</td><td>95%</td></tr>
+      </tbody>
+    </table></div>
+    <p>For the scaled score, $|Y|/r=|Z|$ is independent of size. That explains the equal coverage
+    even with finite calibration. The network theorem alone gives no exact equality at finite $L$.</p>
+    <p><a href="https://github.com/microprediction/homogenization/blob/main/papers/conformal/verify_conductivity.py">verify_conductivity.py</a>
+    solves the scalar equations and evaluates the binomial integrals by quadrature.</p>
+    <p><a href="./homogenization-vs-conformal.html">&larr; Return to the comparison</a></p>
+  </main>
+
+  <footer>
+    <a href="https://github.com/microprediction/homogenization">Source</a> &middot;
+    Maintained by <a href="https://github.com/microprediction">Peter Cotton</a>.
+  </footer>
+</body>
+</html>
