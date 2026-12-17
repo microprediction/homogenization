@@ -70,5 +70,14 @@
   "venue": "Journal of Computational Physics 134(1):169-189",
   "doi": "10.1006/jcph.1997.5682",
   "annotation": "Builds finite-element basis functions from local solutions of the oscillating equation, so that a coarse grid carries the effective behaviour."
+ },
+ {
+  "key": "GloriaNolen2016",
+  "authors": "Gloria, A. and Nolen, J.",
+  "year": 2016,
+  "title": "A Quantitative Central Limit Theorem for the Effective Conductance on the Discrete Torus",
+  "venue": "Communications on Pure and Applied Mathematics 69(12):2304-2348",
+  "doi": "10.1002/cpa.21614",
+  "annotation": "Proves a Gaussian limit around the homogenized coefficient and convergence of the volume-scaled variance for independent uniformly elliptic conductances."
  }
 ]

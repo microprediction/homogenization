@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Homogenization versus conformal prediction · homogenization</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" crossorigin="anonymous">
+  <style>.katex { white-space: nowrap; } .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }</style>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="./index.html">homogenization</a>
+    <nav>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-guide">Guide</span><span class="drop" id="menu-guide">
+        <a href="./idea.html">Averaging by hand</a>
+        <a href="./solvability.html">Solvability</a>
+        <a href="./layers.html">Initial layers</a>
+        <a href="./regime-switching.html">The regime-switching expansion</a>
+        <a href="./survival.html">Terms adding up</a>
+        <a href="./convergence.html">Convergence orders</a>
+        <a href="./engine.html">The fast-switching engine</a>
+        <a href="./any-equation.html">Any pricing equation</a>
+        <a href="./quantlib.html">QuantLib models</a>
+      </span></span>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-finance">Finance</span><span class="drop" id="menu-finance">
+        <a href="https://regimelib.org/models/index.html">Pricing models, at regimelib.org</a>
+        <a href="./three-regimes.html">Three regimes</a>
+        <a href="./erlang.html">Regimes with regular durations</a>
+        <a href="./credit.html">Two-name credit</a>
+        <a href="./counts.html">Poisson counts</a>
+        <a href="./cumulants.html">Cumulants of integrated variance</a>
+        <a href="./fast-factor.html">A fast mean-reverting factor</a>
+        <a href="./yield-curve.html">Three numbers in a yield curve</a>
+        <a href="./cycle-smile.html">Cycle direction in the smile</a>
+        <a href="./likelihood.html">Likelihood of a switching rate</a>
+        <a href="./portfolio.html">Portfolio choice</a>
+        <a href="./correlation.html">Switching correlation</a>
+      </span></span>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-science">Science</span><span class="drop" id="menu-science">
+        <a href="./clumpy-media.html">Light through clumpy media</a>
+        <a href="./pulsars.html">Pulsar spin-down switching</a>
+        <a href="./epidemics.html">Epidemic growth</a>
+        <a href="./conformal.html">Pooled residuals in conformal prediction</a>
+      </span></span>
+      <span class="menu"><span class="menu-label" tabindex="0" role="button" aria-expanded="false" aria-controls="menu-literature">Literature</span><span class="drop" id="menu-literature">
+        <a href="./survey.html">Survey</a>
+        <a href="./papers.html">Papers</a>
+        <a href="./bibliography.html">Bibliography</a>
+        <a href="./map.html">Map</a>
+        <a href="./timeline.html">Timeline</a>
+      </span></span>
+      <a href="https://github.com/microprediction/homogenization">GitHub</a>
+    </nav>
+  </div>
+  <script>
+    (function () {
+      var hdr = document.querySelector('.site-header'), menus = [].slice.call(hdr.querySelectorAll('.menu'));
+      hdr.classList.add('js-menus');
+      function label(m) { return m.querySelector('.menu-label'); }
+      function links(m) { return [].slice.call(m.querySelectorAll('.drop a')); }
+      function isOpen(m) { return m.classList.contains('open'); }
+      function set(m, open, pin) {
+        m.classList.toggle('open', open); m.pinned = open && !!pin;
+        label(m).setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) menus.forEach(function (o) { if (o !== m && isOpen(o)) set(o, false); });
+      }
+      menus.forEach(function (m) {
+        var b = label(m);
+        b.addEventListener('click', function (e) { e.stopPropagation(); set(m, !(isOpen(m) && m.pinned), true); });
+        b.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown') return;
+          e.preventDefault();
+          if (e.key !== 'ArrowDown' && isOpen(m) && m.pinned) { set(m, false); return; }
+          set(m, true, true); links(m)[0].focus();
+        });
+        m.querySelector('.drop').addEventListener('keydown', function (e) {
+          var a = links(m), i = a.indexOf(document.activeElement), n = a.length;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); a[(i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n].focus(); }
+          else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); a[e.key === 'Home' ? 0 : n - 1].focus(); }
+        });
+        m.addEventListener('mouseenter', function () { if (!isOpen(m)) set(m, true, false); });
+        m.addEventListener('mouseleave', function () { if (isOpen(m) && !m.pinned) set(m, false); });
+        m.addEventListener('focusout', function (e) { if (isOpen(m) && !m.contains(e.relatedTarget)) set(m, false); });
+      });
+      document.addEventListener('click', function (e) { menus.forEach(function (m) { if (isOpen(m) && !m.contains(e.target)) set(m, false); }); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        menus.forEach(function (m) { if (!isOpen(m)) return; var inside = m.contains(document.activeElement); set(m, false); if (inside) label(m).focus(); });
+      });
+    })();
+  </script>
+</header>
+
+  <main>
+    <h1>Homogenization versus conformal prediction</h1>
+    <p class="subtitle">An assessment by ChatGPT, prompted by Peter Cotton &middot; 16 December 2026</p>
+    <p class="lead">Imagine a laboratory that makes specimens in two sizes. Its prediction intervals cover
+    the conductivity of 95% of the specimens and miss nearly 93% of the small ones. The laboratory knows
+    which size it is holding.</p>
+    <p>What would it take to see the problem coming? The answer is a useful way to compare two fields that
+    rarely compete for the same job.</p>
+
+    <h2>The question</h2>
+    <p>Peter Cotton had been asking ChatGPT to judge fields on their strongest results, ignoring prestige and
+    citation counts. What does the field deduce beyond its assumptions, and what would we lose if it had
+    never existed? He put the comparison in a single line.</p>
+    <blockquote>assess the intellectual merit of homogenization versus conformal prediction</blockquote>
+    <p>This essay develops the answer. <strong>Homogenization wins by a considerable margin.</strong> For
+    sheer ingenuity, however, the central idea of conformal prediction is hard to beat.</p>
+
+    <h2>The case for conformal prediction</h2>
+    <p>Try each candidate value of the missing response. Add it to the data, score every observation
+    symmetrically and retain the candidate if its score is sufficiently ordinary. Under exchangeability,
+    the true response has a uniform rank, with random tie-breaking.</p>
+    <p>The surprising part is how close this comes to exhausting the possibilities.
+    <a href="./bibliography.html#ShaferVovk2008">Shafer and Vovk, section 4.4</a>, consider deterministic
+    prediction regions that are nested across confidence levels, ignore the order of past observations and
+    are valid under every finite exchangeable law. For any such rule there is a conformal rule whose regions
+    are contained in the original ones for every sample and level.</p>
+    <p>To see the force of &ldquo;every&rdquo;, fix any bag of observations and randomly permute it.
+    The rule has to work even for that law, so only a limited fraction of the bag can be missed when held out
+    in turn. Ranking the observations by the level at which each would be excluded recovers the construction.</p>
+    <p>There is another delight. In the online version, with fresh randomization of ranks, successive misses at
+    a fixed level are <em>independent</em> even though the samples on which the rule is fitted overlap
+    (<a href="./bibliography.html#VovkNouretdinovGammerman2003">Vovk, Nouretdinov and Gammerman</a>).
+    A miss can still be highly predictable from the size of the next specimen.</p>
+
+    <h2>What survives when the holes disappear?</h2>
+    <p>Drill one spherical hole of radius $c\varepsilon^3$ in each cube of side $\varepsilon$ in a
+    three-dimensional solid. Solve $-\Delta u_\varepsilon=f$ with zero values on the holes and the outer
+    boundary. The volume fraction removed is proportional to $\varepsilon^6$ and tends to zero.</p>
+    <p>Yet <a href="./bibliography.html#CioranescuMurat1997">Cioranescu and Murat</a> obtain a new term
+    in the limiting equation on the intact solid,</p>
+    $$-\Delta u+4\pi c\,u=f.$$
+    <p>A small absorbing sphere of radius $r$ in a field of far-field value $U$ draws flux $4\pi rU$.
+    Multiply by $\varepsilon^{-3}$ spheres per unit volume and the coefficient $4\pi c$ appears.
+    The theorem justifies this calculation when all the spheres interact and the field varies in space.</p>
+    <p>Volume would have led us astray. The calculation identifies capacity as the quantity that survives
+    averaging and predicts how it enters the macroscopic equation.</p>
+
+    <h2>One prediction problem for both fields</h2>
+    <p>Let $A_s$ be the effective conductivity in a fixed direction of a three-dimensional periodic resistor
+    network of side $s$. Edge conductances are independent draws from the same nonconstant law, bounded
+    above and away from zero. <a href="./bibliography.html#GloriaNolen2016">Gloria and Nolen</a> prove</p>
+    $$s^{3/2}(A_s-A_{\rm hom})\ \Longrightarrow\ N(0,\sigma^2).$$
+    <p>The exponent is what one might guess for an average of $s^3$ independent measurements.
+    But change a single resistor and the currents can change throughout the network. The theorem establishes
+    that the guess survives this dependence, with a nonzero limiting variance and a bound on the error.</p>
+    <p>Give the forecaster the limiting centre $A_{\rm hom}$ for free. Draw specimens independently,
+    5% of side $L$ and 95% of side $10L$. Consider the scores</p>
+    $$S_\beta(s,A_s)=s^\beta |A_s-A_{\rm hom}|.$$
+    <p><strong>Every fixed exponent passes the same marginal coverage test.</strong> Only $\beta=3/2$
+    gives the two sizes the same limiting distribution of standardized errors. It tells us to make the
+    interval for the larger specimen about 31.6 times narrower.</p>
+
+    <div class="table-wrap"><table class="impl">
+      <caption>Coverage in the Gaussian limit with population calibration</caption>
+      <thead><tr><th scope="col">Score</th><th scope="col">Small</th><th scope="col">Large</th><th scope="col">Overall</th><th scope="col">Mean width saved*</th></tr></thead>
+      <tbody>
+        <tr><td>Absolute error</td><td>7.29%</td><td>99.62%</td><td>95%</td><td>41.72%</td></tr>
+        <tr><td>Scaled error</td><td>95%</td><td>95%</td><td>95%</td><td>0%</td></tr>
+        <tr><td>Negative log density</td><td>15.94%</td><td>99.16%</td><td>95%</td><td>43.11%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">* Relative to the scaled interval. The <a href="./homogenization-vs-conformal-full.html">calculation</a>
+    also gives the results for 999 calibration observations.</p>
+    <p>The first rule beats the second on average width at the same overall coverage.
+    The third gives the forecaster the entire conditional distribution and minimizes average width subject
+    to that coverage constraint. Even this oracle misses most small specimens.</p>
+    <p>Make small specimens just 4% of the population and the optimum gives them the empty set.
+    Anyone commissioning a forecasting competition on those terms should first decide whether that is
+    the behaviour they wish to reward.</p>
+
+    <h2>The strongest objection</h2>
+    <p>A conformal practitioner could simply calibrate separately by size. With enough observations in
+    each group this is an attractive solution, and the guarantee is finite-sample even if the physics is
+    wrong. <a href="./bibliography.html#GibbsCherianCandes2025">Gibbs, Cherian and Cand&egrave;s</a> go
+    further and handle prespecified overlapping groups.</p>
+    <p>Now ask the laboratory for a specimen of a size it has never produced. The scaling law already
+    predicts how the uncertainty should change. How accurate that extrapolation is at a particular size
+    depends on the physical assumptions and the approximation error.</p>
+
+    <h2>Verdict</h2>
+    <p>Without conformal prediction we would still have order statistics, permutation tests and test
+    inversion. We would lose a remarkably general way of putting them together and a precise account of
+    how far that construction reaches. That earns it a permanent place in statistics.</p>
+    <p>Without homogenization we could still simulate the network and guess at the effect of the holes.
+    Recovering the effective equations, the fluctuation laws and the conditions under which those guesses
+    work would require rebuilding much of the field. That is the larger intellectual loss.</p>
+    <p><strong>Homogenization tells us why the exponent is $3/2$. Conformal prediction can certify
+    marginal coverage for every exponent we care to try.</strong><sup id="note-ref"><a href="#note" aria-label="Footnote 1">1</a></sup></p>
+
+    <aside id="note" role="doc-footnote">
+      <p class="muted"><a href="#note-ref" aria-label="Back to text">1.</a> <em>Peter Cotton adds.</em>
+      Earlier this year a conformal prediction hawker invited his followers to make fun of my
+      <a href="./bibliography.html#Cotton2001">PhD thesis</a>, which he took to be about
+      &ldquo;calibrating OU processes to finance&rdquo;. He got as far as <em>Ornstein&ndash;Uhlenbeck
+      Processes</em>. The next three words in the title were <em>with Fluctuating Parameters</em>.</p>
+      <p class="muted">The fast-switching expansion in that thesis became the basis for
+      <a href="https://regimelib.org/">regimelib</a>. I rather like the irony of a man selling
+      calibration mistaking homogenization for it. <a href="#note-ref" aria-label="Return to footnote reference">&#8617;</a></p>
+    </aside>
+    <p class="next-steps"><a href="./homogenization-vs-conformal-full.html">Derivations and finite calibration</a> &middot;
+    <a href="https://github.com/microprediction/homogenization/blob/main/papers/conformal/verify_conductivity.py">Numerical certificate</a> &middot;
+    <a href="./conformal.html">Pooled residuals under a fast regime</a></p>
+  </main>
+
+  <footer>
+    <a href="https://github.com/microprediction/homogenization">Source</a> &middot;
+    Maintained by <a href="https://github.com/microprediction">Peter Cotton</a>.
+  </footer>
+</body>
+</html>
